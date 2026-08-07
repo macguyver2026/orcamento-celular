@@ -1,0 +1,27 @@
+{
+  "name": "Orçamento de Visitas",
+  "short_name": "Orçamentos",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e3a8a",
+  "description": "Aplicativo para gerenciar orçamentos e visitas de trabalho em campo.",
+  "icons": [
+    {
+      "src": "1234.jpg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

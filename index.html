@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>Orçamento de Visitas</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="1234.jpg">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="top-bar">
+            <div class="logo-area">
+                <img src="1234.jpg" alt="MR Ambientes" class="app-logo">
+                <div class="company-info">
+                    <h1>MR Ambientes</h1>
+                    <span class="cnpj-text">CNPJ: 41.617.809/0001-44</span>
+                </div>
+            </div>
+            <button id="btn-sync" class="icon-btn" aria-label="Sincronizar" style="display:none">
+                <i data-lucide="refresh-cw"></i>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- TELA: Nova Visita -->
+            <section id="view-new" class="view active">
+                <div class="card">
+                    <h2>Nova Visita</h2>
+                    <form id="form-visita">
+                        <div class="input-group">
+                            <label for="cliente"><i data-lucide="user"></i> Nome do Cliente</label>
+                            <input type="text" id="cliente" required placeholder="Ex: João da Silva">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="data"><i data-lucide="calendar"></i> Data</label>
+                            <input type="date" id="data" required>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="servico"><i data-lucide="briefcase"></i> Tipo de Serviço</label>
+                            <div class="select-with-btn">
+                                <select id="servico" required>
+                                    <option value="" disabled selected>Selecione um serviço...</option>
+                                    <!-- Preenchido via JS -->
+                                </select>
+                                <button type="button" id="btn-add-servico" class="btn-secondary icon-only" title="Adicionar Novo Serviço">
+                                    <i data-lucide="plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="endereco"><i data-lucide="map-pin"></i> Endereço</label>
+                            <input type="text" id="endereco" required placeholder="Ex: Rua das Flores, 123">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="valor"><i data-lucide="dollar-sign"></i> Valor do Orçamento (R$)</label>
+                            <input type="number" id="valor" step="0.01" required placeholder="0.00">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="observacao"><i data-lucide="file-text"></i> Observações</label>
+                            <textarea id="observacao" rows="3" placeholder="Anotações sobre o atendimento, materiais, combinações, etc."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            <i data-lucide="save"></i> Salvar Visita
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TELA: Histórico -->
+            <section id="view-history" class="view">
+                <div class="card">
+                    <h2>Histórico e Somatória</h2>
+                    
+                    <div class="filter-group">
+                        <div>
+                            <label for="filter-start">De:</label>
+                            <input type="date" id="filter-start">
+                        </div>
+                        <div>
+                            <label for="filter-end">Até:</label>
+                            <input type="date" id="filter-end">
+                        </div>
+                        <button id="btn-filter" class="btn-secondary icon-only" aria-label="Filtrar">
+                            <i data-lucide="search"></i>
+                        </button>
+                    </div>
+
+                    <div class="summary-box">
+                        <span>Total no período:</span>
+                        <h3 id="total-valor">R$ 0,00</h3>
+                    </div>
+
+                    <div class="actions-row" style="display: flex; gap: 0.5rem;">
+                        <button id="btn-print" class="btn-outline" style="flex: 1;">
+                            <i data-lucide="printer"></i> Imprimir / PDF
+                        </button>
+                        <button id="btn-whatsapp" title="Enviar pelo WhatsApp" style="background-color: #25D366; color: white; border: none; width: 42px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                            <i data-lucide="message-circle"></i>
+                        </button>
+                        <button id="btn-email" title="Enviar por E-mail" style="background-color: #ea4335; color: white; border: none; width: 42px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                            <i data-lucide="mail"></i>
+                        </button>
+                    </div>
+
+                    <div id="visitas-list" class="list-container">
+                        <!-- Items rendered via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TELA: Gráficos -->
+            <section id="view-charts" class="view">
+
+                <!-- Stat Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card stat-card--best">
+                        <div class="stat-card__icon"><i data-lucide="trophy"></i></div>
+                        <div class="stat-card__body">
+                            <span class="stat-label">Melhor Mês</span>
+                            <strong id="stat-best-month">—</strong>
+                            <span id="stat-best-month-val" class="stat-sub">R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card--week">
+                        <div class="stat-card__icon"><i data-lucide="star"></i></div>
+                        <div class="stat-card__body">
+                            <span class="stat-label">Melhor Semana</span>
+                            <strong id="stat-best-week">—</strong>
+                            <span id="stat-best-week-val" class="stat-sub">R$ 0,00</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card--total">
+                        <div class="stat-card__icon"><i data-lucide="trending-up"></i></div>
+                        <div class="stat-card__body">
+                            <span class="stat-label">Total Geral</span>
+                            <strong id="stat-total-geral">R$ 0,00</strong>
+                            <span id="stat-total-visits" class="stat-sub">0 visitas</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toggle Mensal / Semanal -->
+                <div class="chart-tabs">
+                    <button id="tab-monthly" class="chart-tab active">Por Mês</button>
+                    <button id="tab-weekly" class="chart-tab">Por Semana</button>
+                </div>
+
+                <!-- Seletor de Ano (mensal) -->
+                <div id="chart-year-selector" class="chart-controls">
+                    <label for="chart-year">Ano:</label>
+                    <select id="chart-year"></select>
+                </div>
+
+                <!-- Seletor de Mês (semanal) -->
+                <div id="chart-month-selector" class="chart-controls" style="display:none">
+                    <label for="chart-month-pick">Mês:</label>
+                    <input type="month" id="chart-month-pick">
+                </div>
+
+                <!-- Gráfico de Valores -->
+                <div class="chart-card">
+                    <h3 id="chart-title-value">Faturamento por Mês</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chartValue"></canvas>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Quantidade -->
+                <div class="chart-card">
+                    <h3 id="chart-title-count">Atendimentos por Mês</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chartCount"></canvas>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-target="view-new">
+                <i data-lucide="plus-circle"></i>
+                <span>Novo</span>
+            </button>
+            <button class="nav-item" data-target="view-history">
+                <i data-lucide="list"></i>
+                <span>Histórico</span>
+            </button>
+            <button class="nav-item" data-target="view-charts">
+                <i data-lucide="bar-chart-2"></i>
+                <span>Gráficos</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Layout para Impressão (Oculto na tela normal) -->
+    <div id="print-layout">
+        <div class="print-header">
+            <div class="print-company">
+                <img src="1234.jpg" alt="Logo" class="print-logo">
+                <div class="print-company-text">
+                    <h2>MR Ambientes</h2>
+                    <p>CNPJ: 41.617.809/0001-44</p>
+                </div>
+            </div>
+            <h3>Relatório de Visitas e Orçamentos</h3>
+            <p id="print-period">Período: -</p>
+        </div>
+        <table id="print-table">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                    <th>Serviço</th>
+                    <th>Endereço</th>
+                    <th>Observações</th>
+                    <th>Valor (R$)</th>
+                </tr>
+            </thead>
+            <tbody id="print-tbody">
+                <!-- Rows injected by JS -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" style="text-align: right; font-weight: bold;">TOTAL:</td>
+                    <td id="print-total" style="font-weight: bold;">R$ 0,00</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
